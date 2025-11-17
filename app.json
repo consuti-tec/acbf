@@ -1,54 +1,53 @@
 {
   "expo": {
-    "name": "OJJAMPS",
-    "slug": "ojjamps",
+    "name": "ACBF Escolas",
+    "slug": "acbfescolas",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0059c8"
+      "backgroundColor": "#ef8424",
+      "android": {
+        "targetSdkVersion": 35
+      }
     },
     "androidNavigationBar": {
       "barStyle": "light-content",
-      "backgroundColor": "#0059c8"
+      "backgroundColor": "#ef8424"
     },
     "updates": {
       "fallbackToCacheTimeout": 0,
-      "url": ""
+      "url": "https://u.expo.dev/13fc9606-5be6-46d3-a58a-a034da4bbac0"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "android": {
-      "versionCode": 3,
+      "versionCode": 99,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#0059c8"
+        "backgroundColor": "#ef8424"
       },
-      "package": "com.sporti.ojjamps",
+      "package": "com.sporti.acbfescolas",
       "permissions": []
     },
     "ios": {
       "buildNumber": "1.0",
-      "bundleIdentifier": "com.sporti.ojjamps",
+      "bundleIdentifier": "com.sporti.acbfescolas",
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera to collect the user's profile photo, which can be fictitious.",
-        "NSMicrophoneUsageDescription": "This app uses the microphone if the user wants to record a video"
+        "NSMicrophoneUsageDescription": "This app uses the microphone if the user wants to record a video",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
-    "main": "node_modules/expo/AppEntry.js",
     "description": "",
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "b147ca89-124d-45ea-ac93-f87cf0002319"
       }
     },
-    "runtimeVersion": {
-      "policy": "sdkVersion"
-    },
+    "runtimeVersion": "1.0.0",
     "owner": "grupoconsuti"
   }
 }

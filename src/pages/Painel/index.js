@@ -6,55 +6,49 @@ import {
   BackHandler,
   StyleSheet,
   Platform,
-  AsyncStorage,
 } from "react-native";
 import Loading from "../../components/Loading";
 import AppConfig from "../../AppConfig";
 import BottomBar from "../../components/BottomBar";
-import App from "../../../App";
 
 const INJECTED_JS = `
-  window.onscroll = function() {
-    window.ReactNativeWebView.postMessage(
-      JSON.stringify({
-        scrollTop: document.documentElement.scrollTop || document.body.scrollTop
-      }),     
-    )
-  }
+  (function() {
+    if (typeof document !== 'undefined' && document.body && document.documentElement) {
+      window.addEventListener('scroll', function() {
+        if (window.ReactNativeWebView) {
+          window.ReactNativeWebView.postMessage(JSON.stringify({
+            scrollTop: document.documentElement.scrollTop || document.body.scrollTop || 0
+          }));
+        }
+      });
+    }
+  })();
 `;
 
-const SCROLLVIEW_CONTAINER = {
-  flex: 1,
-  height: "100%",
-};
-
-const WEBVIEW = (height) => ({
-  width: "100%",
-  height,
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  contentContainer: {
+    paddingBottom: Platform.OS === "ios" ? 50 : 0,
+  },
+  webView: {
+    width: "100%",
+    flex: 1,
+  },
 });
 
 export default class WebViewPainel extends React.Component {
-  state = {
-    uri: AppConfig.UrlPainel,
-    loadingVisible: true,
-    isPullToRefreshEnabled: false,
-    scrollViewHeight: 0,
-    canGoBack: false,
-    colorTheme: AppConfig.ColorTheme,
-  };
-
-  setWebViewRef = (ref) => {
-    this.webView = ref;
-  };
-
-  onRefresh = () => this.webView.reload();
-
-  showSpinner() {
-    this.setState({ loadingVisible: true });
-  }
-
-  hideSpinner() {
-    this.setState({ loadingVisible: false });
+  constructor(props) {
+    super(props);
+    this.state = {
+      uri: AppConfig.UrlPainel,
+      loadingVisible: true,
+      isPullToRefreshEnabled: false,
+      scrollViewHeight: 0,
+      canGoBack: false,
+      colorTheme: AppConfig.ColorTheme,
+    };
   }
 
   componentDidMount() {
@@ -66,37 +60,40 @@ export default class WebViewPainel extends React.Component {
   }
 
   handleBackButton = () => {
-    if (this.webView.startUrl == this.state.uri) BackHandler.exitApp();
-    this.webView.goBack();
+    if (this.webView && this.state.canGoBack) {
+      this.webView.goBack();
+      return true;
+    }
+    BackHandler.exitApp();
     return true;
   };
 
-  onNavigationStateChange(navState) {
-    this.setState({
-      canGoBack: navState.canGoBack,
-    });
-  }
+  setWebViewRef = (ref) => {
+    this.webView = ref;
+  };
 
-  onBack() {
-    this.webView.goBack();
-  }
+  onRefresh = () => {
+    if (this.webView) this.webView.reload();
+  };
+
+  onNavigationStateChange = (navState) => {
+    this.setState({ canGoBack: navState.canGoBack });
+  };
 
   onWebViewMessage = (e) => {
-    const { data } = e.nativeEvent;
-
     try {
-      const { scrollTop } = JSON.parse(data);
+      const { scrollTop } = JSON.parse(e.nativeEvent.data);
       this.setState({ isPullToRefreshEnabled: scrollTop === 0 });
-    } catch (error) {}
+    } catch {}
   };
 
   render() {
-    const { scrollViewHeight, isPullToRefreshEnabled } = this.state;
+    const { scrollViewHeight, isPullToRefreshEnabled, colorTheme } = this.state;
 
     return (
       <>
         <ScrollView
-          style={[SCROLLVIEW_CONTAINER]}
+          style={styles.container}
           onLayout={(e) =>
             this.setState({ scrollViewHeight: e.nativeEvent.layout.height })
           }
@@ -106,26 +103,23 @@ export default class WebViewPainel extends React.Component {
               refreshing={false}
               enabled={isPullToRefreshEnabled}
               onRefresh={this.onRefresh}
-              tintColor={this.state.colorTheme}
-              colors={[this.state.colorTheme]}
-              style={{ backgroundColor: "transparent" }}
+              tintColor={colorTheme}
+              colors={[colorTheme]}
             />
           }
         >
-          <Loading
-            loading={this.state.loadingVisible}
-          />
+          <Loading loading={this.state.loadingVisible} />
           <RNWebView
-            allowsBackForwardNavigationGestures
-            userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36" 
-            source={{ uri: this.state.uri }}
             ref={this.setWebViewRef}
-            onNavigationStateChange={this.onNavigationStateChange.bind(this)}
-            style={[{ marginBottom: 0 }, WEBVIEW(scrollViewHeight)]}
+            source={{ uri: this.state.uri }}
+            style={[styles.webView, { height: scrollViewHeight }]}
+            injectedJavaScriptBeforeContentLoaded={INJECTED_JS}
+            onNavigationStateChange={this.onNavigationStateChange}
             onMessage={this.onWebViewMessage}
-            injectedJavaScript={INJECTED_JS}
-            onLoadStart={() => this.showSpinner()}
-            onLoad={() => this.hideSpinner()}
+            onLoadStart={() => this.setState({ loadingVisible: true })}
+            onLoadEnd={() => this.setState({ loadingVisible: false })}
+            userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36"
+            allowsBackForwardNavigationGestures
             onError={() => this.props.navigation.navigate("NetworkError")}
           />
         </ScrollView>
@@ -134,14 +128,3 @@ export default class WebViewPainel extends React.Component {
     );
   }
 }
-
-const styles = () =>
-  StyleSheet.create({
-    container: {
-      paddingBottom: 50,
-      zIndex: 1,
-    },
-    contentContainer: {
-      paddingBottom: Platform.OS == "ios" ? 50 : 0,
-    },
-  });

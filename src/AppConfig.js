@@ -1,6 +1,6 @@
 module.exports = {
-  ColorTheme: "#333333",
-  UrlPortal: "https://escoladoesporte.com.br/redesporti/unidades/voleibarra-escola-de-voleibol",
+  ColorTheme: "#ef8424",
+  UrlPortal: "https://escoladoesporte.com.br/ACBF",
   UrlPainel: "https://painel.escoladoesporte.com.br/",
   TimeSplashScreen: 3000,
 };
